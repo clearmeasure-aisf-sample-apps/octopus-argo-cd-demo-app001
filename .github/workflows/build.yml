@@ -11,6 +11,7 @@ on:
 env:
   MAJOR_VERSION: 2
   MINOR_VERSION: 4
+  VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION: "1"
 
 jobs:
   # Docs-only skip (Scorecard semantics):
@@ -129,6 +130,26 @@ jobs:
           echo "$version" > build_version.txt
           echo "Build version: $version"
           echo "github.ref=${{ github.ref }}"
+
+      - name: Install dotnet-script 2.0.0
+        run: |
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.0/dotnet-script.2.0.0.nupkg -o /tmp/dotnet-script.nupkg
+          unzip -qo /tmp/dotnet-script.nupkg -d "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.0.0/tools/net10.0/any/dotnet-script.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-script"
+          chmod +x "$HOME/.dotnet/tools/dotnet-script"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.crap4dotnet-0.1.1/tools/net8.0/any/dotnet-crap.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-crap"
+          chmod +x "$HOME/.dotnet/tools/dotnet-crap"
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/octopus.dotnet.cli/9.1.7/octopus.dotnet.cli.9.1.7.nupkg -o /tmp/dotnet-octo.nupkg
+          unzip -qo /tmp/dotnet-octo.nupkg -d "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.dotnet-octo-9.1.7/tools/net6.0/any/dotnet-octo.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-octo"
+          chmod +x "$HOME/.dotnet/tools/dotnet-octo"
 
       - name: Run CI Build
         shell: pwsh
@@ -285,6 +306,26 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
+      - name: Install dotnet-script 2.0.0
+        run: |
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.0/dotnet-script.2.0.0.nupkg -o /tmp/dotnet-script.nupkg
+          unzip -qo /tmp/dotnet-script.nupkg -d "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.0.0/tools/net10.0/any/dotnet-script.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-script"
+          chmod +x "$HOME/.dotnet/tools/dotnet-script"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.crap4dotnet-0.1.1/tools/net8.0/any/dotnet-crap.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-crap"
+          chmod +x "$HOME/.dotnet/tools/dotnet-crap"
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/octopus.dotnet.cli/9.1.7/octopus.dotnet.cli.9.1.7.nupkg -o /tmp/dotnet-octo.nupkg
+          unzip -qo /tmp/dotnet-octo.nupkg -d "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.dotnet-octo-9.1.7/tools/net6.0/any/dotnet-octo.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-octo"
+          chmod +x "$HOME/.dotnet/tools/dotnet-octo"
+
       - name: Set Version
         run: |
           version="${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
@@ -295,12 +336,20 @@ jobs:
           mkdir -p "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
           curl -fsSL https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.0/dotnet-script.2.0.0.nupkg -o /tmp/dotnet-script.nupkg
           unzip -qo /tmp/dotnet-script.nupkg -d "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
-          printf '#!/usr/bin/env bash
-exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.0.0/tools/net10.0/any/dotnet-script.dll" "$@"
-' > "$HOME/.dotnet/tools/dotnet-script"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.0.0/tools/net10.0/any/dotnet-script.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-script"
           chmod +x "$HOME/.dotnet/tools/dotnet-script"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.crap4dotnet-0.1.1/tools/net8.0/any/dotnet-crap.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-crap"
+          chmod +x "$HOME/.dotnet/tools/dotnet-crap"
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/octopus.dotnet.cli/9.1.7/octopus.dotnet.cli.9.1.7.nupkg -o /tmp/dotnet-octo.nupkg
+          unzip -qo /tmp/dotnet-octo.nupkg -d "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.dotnet-octo-9.1.7/tools/net6.0/any/dotnet-octo.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-octo"
+          chmod +x "$HOME/.dotnet/tools/dotnet-octo"
 
       - name: Run Private Build (SQLite)
         shell: pwsh
@@ -363,17 +412,45 @@ exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.
           mkdir -p "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
           curl -fsSL https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.0/dotnet-script.2.0.0.nupkg -o /tmp/dotnet-script.nupkg
           unzip -qo /tmp/dotnet-script.nupkg -d "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
-          printf '#!/usr/bin/env bash
-exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.0.0/tools/net10.0/any/dotnet-script.dll" "$@"
-' > "$HOME/.dotnet/tools/dotnet-script"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.0.0/tools/net10.0/any/dotnet-script.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-script"
           chmod +x "$HOME/.dotnet/tools/dotnet-script"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.crap4dotnet-0.1.1/tools/net8.0/any/dotnet-crap.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-crap"
+          chmod +x "$HOME/.dotnet/tools/dotnet-crap"
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/octopus.dotnet.cli/9.1.7/octopus.dotnet.cli.9.1.7.nupkg -o /tmp/dotnet-octo.nupkg
+          unzip -qo /tmp/dotnet-octo.nupkg -d "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.dotnet-octo-9.1.7/tools/net6.0/any/dotnet-octo.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-octo"
+          chmod +x "$HOME/.dotnet/tools/dotnet-octo"
 
       - name: Set Version
         run: |
           version="${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
           echo "BUILD_BUILDNUMBER=$version" >> $GITHUB_ENV
+
+      - name: Install dotnet-script 2.0.0
+        run: |
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/dotnet-script/2.0.0/dotnet-script.2.0.0.nupkg -o /tmp/dotnet-script.nupkg
+          unzip -qo /tmp/dotnet-script.nupkg -d "$HOME/.dotnet/tools/.dotnet-script-2.0.0"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.0.0/tools/net10.0/any/dotnet-script.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-script"
+          chmod +x "$HOME/.dotnet/tools/dotnet-script"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.crap4dotnet-0.1.1/tools/net8.0/any/dotnet-crap.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-crap"
+          chmod +x "$HOME/.dotnet/tools/dotnet-crap"
+          mkdir -p "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/octopus.dotnet.cli/9.1.7/octopus.dotnet.cli.9.1.7.nupkg -o /tmp/dotnet-octo.nupkg
+          unzip -qo /tmp/dotnet-octo.nupkg -d "$HOME/.dotnet/tools/.dotnet-octo-9.1.7"
+          { echo '#!/usr/bin/env bash'; echo 'exec env DOTNET_ROLL_FORWARD=LatestMajor dotnet "$HOME/.dotnet/tools/.dotnet-octo-9.1.7/tools/net6.0/any/dotnet-octo.dll" "$@"'; } > "$HOME/.dotnet/tools/dotnet-octo"
+          chmod +x "$HOME/.dotnet/tools/dotnet-octo"
 
       - name: Run Private Build (ARM SQLite)
         shell: pwsh
@@ -539,10 +616,25 @@ exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.
           path: build/test/**/*.trx
           retention-days: 2
 
+  detect-azure-login:
+    name: Detect Azure login
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      configured: ${{ steps.detect.outputs.configured }}
+    steps:
+      - name: Detect Azure login
+        id: detect
+        env:
+          CONFIGURED: ${{ secrets.AZURE_CREDENTIALS != '' }}
+        run: echo "configured=${CONFIGURED}" >> "$GITHUB_OUTPUT"
+
   docker-build-image-for-churchbulletin-ui:
     name: Publish Release Candidate
-    needs: [changes, build-linux]
-    if: success() && needs.changes.outputs.code == 'true' 
+    needs: [changes, build-linux, detect-azure-login]
+    if: success() && needs.changes.outputs.code == 'true' && needs.detect-azure-login.outputs.configured == 'true'
     runs-on: ubuntu-24.04
     concurrency:
       # Cancelled when a newer job arrives on the same non-master branch/PR; on master,
@@ -811,7 +903,11 @@ exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.
             exit 0
           }
 
-          dotnet tool install --global Octopus.DotNet.Cli 2>&1 | Out-Null
+          $octoDir = Join-Path $HOME ".dotnet/tools/.dotnet-octo-9.1.7"
+          New-Item -ItemType Directory -Force -Path $octoDir | Out-Null
+          Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/octopus.dotnet.cli/9.1.7/octopus.dotnet.cli.9.1.7.nupkg" -OutFile "/tmp/dotnet-octo.nupkg"
+          Expand-Archive -Path "/tmp/dotnet-octo.nupkg" -DestinationPath $octoDir -Force
+          $env:DOTNET_ROLL_FORWARD = "LatestMajor"
           $dotnetToolsPath = [System.IO.Path]::Combine(
             [System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::UserProfile),
             ".dotnet", "tools")
@@ -833,7 +929,7 @@ exec env DOTNET_ROLL_FORWARD=Minor dotnet "$HOME/.dotnet/tools/.dotnet-script-2.
               $pushArgs += "--space"
               $pushArgs += $env:OCTOPUS_SPACE
             }
-            & dotnet-octo $pushArgs
+            & dotnet (Join-Path $octoDir "tools/net6.0/any/dotnet-octo.dll") @pushArgs
             if ($LASTEXITCODE -ne 0) { $failed++ }
           }
           if ($failed -gt 0) {
