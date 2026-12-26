@@ -140,6 +140,10 @@ jobs:
           chmod +x "$HOME/.dotnet/tools/dotnet-script"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo           chmod +x "$HOME/.dotnet/tools/dotnet-crap"
 
       - name: Run CI Build
         shell: pwsh
@@ -305,6 +309,10 @@ jobs:
           chmod +x "$HOME/.dotnet/tools/dotnet-script"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo           chmod +x "$HOME/.dotnet/tools/dotnet-crap"
 
       - name: Set Version
         run: |
@@ -320,6 +328,10 @@ jobs:
           chmod +x "$HOME/.dotnet/tools/dotnet-script"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo           chmod +x "$HOME/.dotnet/tools/dotnet-crap"
 
       - name: Run Private Build (SQLite)
         shell: pwsh
@@ -386,6 +398,10 @@ jobs:
           chmod +x "$HOME/.dotnet/tools/dotnet-script"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo           chmod +x "$HOME/.dotnet/tools/dotnet-crap"
 
       - name: Set Version
         run: |
@@ -401,6 +417,10 @@ jobs:
           chmod +x "$HOME/.dotnet/tools/dotnet-script"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           "$HOME/.dotnet/tools/dotnet-script" --version
+          mkdir -p "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/crap4dotnet/0.1.1/crap4dotnet.0.1.1.nupkg -o /tmp/crap4dotnet.nupkg
+          unzip -qo /tmp/crap4dotnet.nupkg -d "$HOME/.dotnet/tools/.crap4dotnet-0.1.1"
+          { echo           chmod +x "$HOME/.dotnet/tools/dotnet-crap"
 
       - name: Run Private Build (ARM SQLite)
         shell: pwsh
