@@ -616,10 +616,25 @@ jobs:
           path: build/test/**/*.trx
           retention-days: 2
 
+  detect-azure-login:
+    name: Detect Azure login
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      configured: ${{ steps.detect.outputs.configured }}
+    steps:
+      - name: Detect Azure login
+        id: detect
+        env:
+          CONFIGURED: ${{ secrets.AZURE_CREDENTIALS != '' }}
+        run: echo "configured=${CONFIGURED}" >> "$GITHUB_OUTPUT"
+
   docker-build-image-for-churchbulletin-ui:
     name: Publish Release Candidate
-    needs: [changes, build-linux]
-    if: success() && needs.changes.outputs.code == 'true' 
+    needs: [changes, build-linux, detect-azure-login]
+    if: success() && needs.changes.outputs.code == 'true' && needs.detect-azure-login.outputs.configured == 'true'
     runs-on: ubuntu-24.04
     concurrency:
       # Cancelled when a newer job arrives on the same non-master branch/PR; on master,
